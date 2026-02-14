@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tai Chi for Beginners</title>
+  <style>
+    :root {
+      --bg: #0f1a14;
+      --bg-card: #162a1e;
+      --bg-card-hover: #1d3627;
+      --accent: #6ee7a0;
+      --accent-dim: #3a8a5c;
+      --text: #e8f5ec;
+      --text-muted: #8aab96;
+      --gold: #f0c040;
+      --gold-dim: #a08020;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* === NAV === */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(15,26,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(110,231,160,0.1);
+    }
+    .logo { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links button {
+      background: none; border: none; color: var(--text-muted);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 0.9rem; transition: all 0.2s;
+    }
+    .nav-links button:hover, .nav-links button.active {
+      color: var(--accent); background: rgba(110,231,160,0.08);
+    }
+    .streak-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(240,192,64,0.1); padding: 6px 12px;
+      border-radius: 20px; font-size: 0.85rem; color: var(--gold);
+    }
+
+    /* === MAIN === */
+    main { padding: 80px 24px 40px; max-width: 960px; margin: 0 auto; }
+
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    h2 { font-size: 1.4rem; margin-bottom: 16px; color: var(--accent); }
+    h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .subtitle { color: var(--text-muted); margin-bottom: 32px; font-size: 1.05rem; }
+
+    /* === CARDS === */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .card {
+      background: var(--bg-card); border-radius: var(--radius);
+      padding: 24px; cursor: pointer; transition: all 0.25s;
+      border: 1px solid rgba(110,231,160,0.06);
+      position: relative; overflow: hidden;
+    }
+    .card:hover { background: var(--bg-card-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .card .icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .card .tag {
+      display: inline-block; font-size: 0.75rem; padding: 3px 8px;
+      border-radius: 6px; margin-bottom: 8px; font-weight: 600;
+    }
+    .tag-beginner { background: rgba(110,231,160,0.15); color: var(--accent); }
+    .tag-breathing { background: rgba(100,180,255,0.15); color: #64b4ff; }
+    .tag-form { background: rgba(240,192,64,0.15); color: var(--gold); }
+    .tag-philosophy { background: rgba(200,140,255,0.15); color: #c88cff; }
+    .card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+    .card .duration { color: var(--text-muted); font-size: 0.8rem; margin-top: 12px; opacity: 0.7; }
+    .card .check-done {
+      position: absolute; top: 12px; right: 12px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent); color: var(--bg);
+      display: none; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .card.completed .check-done { display: flex; }
+
+    /* === PROGRESS BAR === */
+    .progress-container {
+      background: rgba(110,231,160,0.08); border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 32px;
+    }
+    .progress-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+    .progress-bar { height: 8px; background: rgba(110,231,160,0.12); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: 4px; transition: width 0.6s ease; }
+
+    /* === LESSON VIEW === */
+    .lesson-view { max-width: 680px; }
+    .back-btn {
+      background: none; border: none; color: var(--accent);
+      cursor: pointer; font-size: 0.95rem; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .back-btn:hover { text-decoration: underline; }
+    .lesson-view .lesson-body { line-height: 1.8; color: var(--text); }
+    .lesson-view .lesson-body h3 { color: var(--accent); margin: 24px 0 8px; }
+    .lesson-view .lesson-body ol, .lesson-view .lesson-body ul {
+      padding-left: 24px; margin: 12px 0;
+    }
+    .lesson-view .lesson-body li { margin-bottom: 8px; color: var(--text-muted); }
+    .lesson-view .lesson-body .tip {
+      background: rgba(240,192,64,0.08); border-left: 3px solid var(--gold);
+      padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+      color: var(--gold); font-size: 0.9rem;
+    }
+    .lesson-view .lesson-body .stance-visual {
+      background: var(--bg-card); border-radius: 12px; padding: 24px;
+      margin: 16px 0; text-align: center; font-size: 3rem;
+      border: 1px solid rgba(110,231,160,0.08);
+    }
+    .complete-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: var(--bg); border: none;
+      padding: 14px 28px; border-radius: 12px; font-size: 1rem;
+      font-weight: 600; cursor: pointer; margin-top: 24px; transition: all 0.2s;
+    }
+    .complete-btn:hover { filter: brightness(1.1); transform: scale(1.02); }
+    .complete-btn.done { background: var(--accent-dim); cursor: default; }
+
+    /* === TIMER === */
+    .timer-section { text-align: center; padding: 40px 0; }
+    .timer-display {
+      font-size: 5rem; font-weight: 200; letter-spacing: 4px;
+      margin: 24px 0; font-variant-numeric: tabular-nums;
+    }
+    .timer-controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+    .timer-controls button {
+      padding: 12px 28px; border-radius: 12px; border: none;
+      font-size: 1rem; cursor: pointer; font-weight: 600; transition: all 0.2s;
+    }
+    .btn-start { background: var(--accent); color: var(--bg); }
+    .btn-start:hover { filter: brightness(1.1); }
+    .btn-reset { background: rgba(110,231,160,0.1); color: var(--accent); }
+    .btn-reset:hover { background: rgba(110,231,160,0.18); }
+    .timer-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .timer-presets button {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid rgba(110,231,160,0.1);
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+    }
+    .timer-presets button:hover { border-color: var(--accent); color: var(--accent); }
+    .breathing-guide {
+      margin-top: 32px; padding: 24px; background: var(--bg-card);
+      border-radius: var(--radius); text-align: center;
+    }
+    .breath-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 3px solid var(--accent); margin: 20px auto;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--accent); transition: all 4s ease-in-out;
+    }
+    .breath-circle.inhale { transform: scale(1.4); background: rgba(110,231,160,0.08); }
+    .breath-circle.exhale { transform: scale(1); background: transparent; }
+
+    /* === STATS === */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-card); border-radius: var(--radius); padding: 24px;
+      text-align: center; border: 1px solid rgba(110,231,160,0.06);
+    }
+    .stat-card .stat-value { font-size: 2.4rem; font-weight: 700; color: var(--accent); }
+    .stat-card .stat-label { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 600px) {
+      nav { padding: 10px 16px; }
+      .nav-links button { padding: 6px 10px; font-size: 0.8rem; }
+      main { padding: 70px 16px 32px; }
+      h1 { font-size: 1.5rem; }
+      .timer-display { font-size: 3.5rem; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Tai <span>Chi</span> Flow</div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home')">Learn</button>
+    <button onclick="showPage('practice')">Practice</button>
+    <button onclick="showPage('progress')">Progress</button>
+  </div>
+  <div class="streak-badge" id="streakBadge">&#9728; <span id="streakCount">0</span> day streak</div>
+</nav>
+
+<main>
+
+  <!-- ====== HOME / LESSONS ====== -->
+  <div class="page active" id="page-home">
+    <h1>Welcome, Practitioner</h1>
+    <p class="subtitle">Begin your journey into Tai Chi with step-by-step lessons</p>
+
+    <div class="progress-container">
+      <div class="progress-header">
+        <span>Course Progress</span>
+        <span id="progressText">0 / 12 lessons</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <h2>Foundations</h2>
+    <div class="card-grid" id="foundationCards"></div>
+
+    <h2>Core Movements</h2>
+    <div class="card-grid" id="movementCards"></div>
+
+    <h2>Breathing &amp; Meditation</h2>
+    <div class="card-grid" id="breathingCards"></div>
+  </div>
+
+  <!-- ====== LESSON DETAIL ====== -->
+  <div class="page" id="page-lesson">
+    <div class="lesson-view">
+      <button class="back-btn" onclick="showPage('home')">&larr; Back to Lessons</button>
+      <div id="lessonContent"></div>
+    </div>
+  </div>
+
+  <!-- ====== PRACTICE / TIMER ====== -->
+  <div class="page" id="page-practice">
+    <h1>Practice Session</h1>
+    <p class="subtitle">Set a timer for your daily Tai Chi practice</p>
+
+    <div class="timer-section">
+      <div class="timer-display" id="timerDisplay">05:00</div>
+      <div class="timer-controls">
+        <button class="btn-start" id="timerToggle" onclick="toggleTimer()">Start</button>
+        <button class="btn-reset" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="timer-presets">
+        <button onclick="setTimer(3)">3 min</button>
+        <button onclick="setTimer(5)">5 min</button>
+        <button onclick="setTimer(10)">10 min</button>
+        <button onclick="setTimer(15)">15 min</button>
+        <button onclick="setTimer(20)">20 min</button>
+      </div>
+
+      <div class="breathing-guide">
+        <h3>Breathing Guide</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:8px;">Sync your breath with the circle</p>
+        <div class="breath-circle" id="breathCircle">Breathe</div>
+        <button class="btn-reset" style="margin-top:16px;" id="breathToggle" onclick="toggleBreathing()">Start Breathing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PROGRESS ====== -->
+  <div class="page" id="page-progress">
+    <h1>Your Progress</h1>
+    <p class="subtitle">Track your Tai Chi journey</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="statLessons">0</div>
+        <div class="stat-label">Lessons Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statMinutes">0</div>
+        <div class="stat-label">Minutes Practiced</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statSessions">0</div>
+        <div class="stat-label">Practice Sessions</div>
+      </div>
+    </div>
+
+    <h2>Completed Lessons</h2>
+    <div id="completedList" style="color:var(--text-muted);"></div>
+
+    <button class="btn-reset" style="margin-top:32px;padding:12px 24px;border-radius:12px;cursor:pointer;border:none;font-size:0.9rem;" onclick="resetProgress()">Reset All Progress</button>
+  </div>
+
+</main>
+
+<script>
+// ===== LESSON DATA =====
+const lessons = [
+  // Foundations
+  {
+    id: 'intro', category: 'foundation', icon: '&#9775;', tag: 'philosophy', tagLabel: 'Philosophy',
+    title: 'What is Tai Chi?',
+    desc: 'Understand the origins, principles, and health benefits of Tai Chi.',
+    duration: '5 min read',
+    body: `
+      <h3>Origins</h3>
+      <p>Tai Chi (Taijiquan) is an ancient Chinese martial art that combines slow, flowing movements with deep breathing and meditation. Rooted in Taoist philosophy, it embodies the balance of yin and yang.</p>
+      <h3>Key Principles</h3>
+      <ul>
+        <li><strong>Softness over force</strong> &mdash; yield to overcome resistance</li>
+        <li><strong>Rooting</strong> &mdash; stay grounded and connected to the earth</li>
+        <li><strong>Flow</strong> &mdash; movements are continuous, never abrupt</li>
+        <li><strong>Mind-body unity</strong> &mdash; intention guides every movement</li>
+      </ul>
+      <h3>Health Benefits</h3>
+      <ul>
+        <li>Improved balance and coordination</li>
+        <li>Reduced stress and anxiety</li>
+        <li>Increased flexibility and joint health</li>
+        <li>Better cardiovascular fitness</li>
+        <li>Enhanced mental clarity and focus</li>
+      </ul>
+      <div class="tip">Tip: Tai Chi is suitable for all ages and fitness levels. Start slow and listen to your body.</div>
+    `
+  },
+  {
+    id: 'wuji', category: 'foundation', icon: '&#129495;', tag: 'beginner', tagLabel: 'Beginner',
+    title: 'Wuji Standing Posture',
+    desc: 'The foundational stance &mdash; learn to stand with correct alignment and relaxation.',
+    duration: '8 min practice',
+    body: `
+      <div class="stance-visual">&#129495;</div>
+      <h3>What is Wuji?</h3>
+      <p>Wuji ("emptiness") is the starting position for all Tai Chi forms. It teaches you to stand with natural alignment, cultivating awareness and calm.</p>
+      <h3>How to Practice</h3>
+      <ol>
+        <li>Stand with feet shoulder-width apart, toes pointing forward</li>
+        <li>Bend your knees very slightly &mdash; never lock them</li>
+        <li>Tuck your tailbone gently, as if sitting on a high stool</li>
+        <li>Let your arms hang naturally at your sides, palms facing inward</li>
+        <li>Relax your shoulders completely &mdash; let them drop away from your ears</li>
+        <li>Lift the crown of your head gently upward, as if suspended by a thread</li>
+        <li>Soften your gaze and breathe naturally through your nose</li>
+      </ol>
+      <h3>Common Mistakes</h3>
+      <ul>
+        <li>Locking the knees (keep a micro-bend)</li>
+        <li>Tensing the shoulders (check and release every 30 seconds)</li>
+        <li>Leaning forward or backward (keep weight centered)</li>
+      </ul>
+      <div class="tip">Tip: Start with 2 minutes of Wuji standing and gradually work up to 5&ndash;10 minutes. This alone builds tremendous leg strength and calm.</div>
+    `
+  },
+  {
+    id: 'weight-shift', category: 'foundation', icon: '&#9878;', tag: 'beginner', tagLabel: 'Beginner',
+    title: 'Weight Shifting',
+    desc: 'Learn to transfer weight smoothly between feet, the basis of all Tai Chi movement.',
+    duration: '8 min practice',
+    body: `
+      <h3>Why Weight Shifting Matters</h3>
+      <p>Every Tai Chi movement involves transferring weight from one leg to the other. Mastering this creates smooth, rooted transitions.</p>
+      <h3>Exercise: Side-to-Side Shift</h3>
+      <ol>
+        <li>Begin in Wuji stance, feet shoulder-width apart</li>
+        <li>Slowly shift your weight onto your right foot (feel it press into the ground)</li>
+        <li>Your left foot becomes light enough to slide a paper under it</li>
+        <li>Hold for 3 breaths, feeling your right leg support you</li>
+        <li>Slowly shift to center, then continue to the left foot</li>
+        <li>Repeat 8&ndash;10 times per side</li>
+      </ol>
+      <h3>Exercise: Forward &amp; Back Shift</h3>
+      <ol>
+        <li>Step your left foot forward into a short stance</li>
+        <li>Shift weight forward onto the front foot (70/30 distribution)</li>
+        <li>Shift weight back onto the rear foot (70/30 rear)</li>
+        <li>Keep your torso upright throughout &mdash; don't lean</li>
+        <li>Repeat 8 times, then switch legs</li>
+      </ol>
+      <div class="tip">Tip: Imagine you are moving through water &mdash; slow, deliberate, and continuous.</div>
+    `
+  },
+  {
+    id: 'silk-reeling', category: 'foundation', icon: '&#127744;', tag: 'beginner', tagLabel: 'Beginner',
+    title: 'Silk Reeling Energy',
+    desc: 'Discover the spiraling, connected movement unique to Tai Chi practice.',
+    duration: '10 min practice',
+    body: `
+      <h3>What is Silk Reeling?</h3>
+      <p>Chan Si Gong (silk reeling) refers to the spiraling, twisting quality of Tai Chi movement. Imagine slowly drawing silk from a cocoon &mdash; too fast and it breaks, too slow and it tangles.</p>
+      <h3>Basic Arm Circle Exercise</h3>
+      <ol>
+        <li>Stand in Wuji, raise both hands to chest height, palms down</li>
+        <li>Begin circling your right hand outward in a small spiral, rotating the forearm</li>
+        <li>As the hand moves out, the palm turns up; as it circles back in, the palm turns down</li>
+        <li>The movement originates from your waist, not just the arm</li>
+        <li>Keep the circle smooth and continuous for 10 repetitions</li>
+        <li>Switch to the left hand</li>
+      </ol>
+      <div class="tip">Tip: The silk reeling principle &mdash; spiraling, connected, continuous &mdash; applies to every Tai Chi movement. Practicing this drill will improve everything else.</div>
+    `
+  },
+  // Core Movements
+  {
+    id: 'opening', category: 'movement', icon: '&#128588;', tag: 'form', tagLabel: 'Form',
+    title: 'Opening Form (Qi Shi)',
+    desc: 'The first movement of every Tai Chi form &mdash; raising and lowering the arms with breath.',
+    duration: '6 min practice',
+    body: `
+      <div class="stance-visual">&#128588;</div>
+      <h3>The Opening</h3>
+      <p>Qi Shi (Commencement) is the first move in Yang-style Tai Chi. It sets the tone: calm, deliberate, rooted.</p>
+      <h3>Step by Step</h3>
+      <ol>
+        <li>Begin in Wuji stance. Take 3 deep breaths to settle.</li>
+        <li><strong>Inhale:</strong> Slowly raise both arms in front of you to shoulder height, palms facing down. Keep shoulders relaxed.</li>
+        <li>Pause briefly at the top &mdash; arms parallel to the ground.</li>
+        <li><strong>Exhale:</strong> Gently press your palms down, bending your knees slightly as your hands lower to hip height.</li>
+        <li>Feel as if you are pressing down through water.</li>
+        <li>Repeat 5&ndash;8 times to build the pattern.</li>
+      </ol>
+      <div class="tip">Tip: The arms float up as if lifted by water on the inhale, and press down through gentle resistance on the exhale.</div>
+    `
+  },
+  {
+    id: 'ward-off', category: 'movement', icon: '&#128170;', tag: 'form', tagLabel: 'Form',
+    title: 'Ward Off (Peng)',
+    desc: 'One of the eight core energies &mdash; an expanding, protective posture.',
+    duration: '8 min practice',
+    body: `
+      <h3>Understanding Peng</h3>
+      <p>Ward Off (Peng) is the most fundamental of the eight Tai Chi energies. It is an outward, expanding force &mdash; like an inflated ball that bounces back when pressed.</p>
+      <h3>Left Ward Off</h3>
+      <ol>
+        <li>From the opening posture, shift weight to right foot</li>
+        <li>Turn waist slightly to the right, lifting left foot</li>
+        <li>Step left foot forward, heel first</li>
+        <li>As you shift weight forward, raise left forearm to chest height, palm facing your chest</li>
+        <li>Right hand presses gently downward beside your hip</li>
+        <li>Your left arm is rounded as if holding a large ball to your chest</li>
+      </ol>
+      <h3>Key Points</h3>
+      <ul>
+        <li>Keep the elbow lower than the wrist, wrist lower than shoulder</li>
+        <li>Maintain a sense of expansion and buoyancy in the arm</li>
+        <li>The power comes from the legs and waist, not the arm</li>
+      </ul>
+      <div class="tip">Tip: Imagine your forearm resting on a large balloon floating on water &mdash; it has structure but also softness.</div>
+    `
+  },
+  {
+    id: 'rollback', category: 'movement', icon: '&#127754;', tag: 'form', tagLabel: 'Form',
+    title: 'Roll Back (Lu)',
+    desc: 'Learn to yield and redirect incoming force with softness.',
+    duration: '8 min practice',
+    body: `
+      <h3>Understanding Lu</h3>
+      <p>Roll Back (Lu) teaches you to yield and redirect. Instead of meeting force with force, you absorb and guide it aside &mdash; like a river flowing around a rock.</p>
+      <h3>From Ward Off to Roll Back</h3>
+      <ol>
+        <li>Begin in the Ward Off posture (left foot forward, left arm raised)</li>
+        <li>Turn both palms to face each other, as if holding a ball</li>
+        <li><strong>Inhale:</strong> Begin shifting weight back onto the rear (right) foot</li>
+        <li>As you sit back, turn your waist to the right</li>
+        <li>Both hands sweep to the right, following your waist turn</li>
+        <li>Your left hand leads, tracing a soft arc past your body</li>
+        <li>Weight is now 70% on the back foot</li>
+      </ol>
+      <div class="tip">Tip: The entire movement is powered by the waist turning and the weight shifting back &mdash; the arms just follow along like seaweed in a current.</div>
+    `
+  },
+  {
+    id: 'brush-knee', category: 'movement', icon: '&#129694;', tag: 'form', tagLabel: 'Form',
+    title: 'Brush Knee &amp; Push',
+    desc: 'A classic stepping movement combining upper and lower body coordination.',
+    duration: '10 min practice',
+    body: `
+      <h3>About Brush Knee</h3>
+      <p>Lou Xi Ao Bu is one of the most commonly repeated moves in the Yang form. It combines a forward step with a push, teaching whole-body coordination.</p>
+      <h3>Step by Step</h3>
+      <ol>
+        <li>Begin with weight on right foot, left hand near right ear, right hand at hip height</li>
+        <li>Step forward with your left foot, placing the heel down first</li>
+        <li>As you shift weight forward, your left hand sweeps down past your left knee (brushing it aside)</li>
+        <li>Simultaneously, your right hand pushes forward at chest height, palm facing out</li>
+        <li>At the finish: weight 70% front, left hand beside left hip, right hand extended forward</li>
+        <li>To repeat on the other side, shift weight back and turn</li>
+      </ol>
+      <h3>Key Coordination</h3>
+      <ul>
+        <li>The brush and the push happen <em>at the same time</em></li>
+        <li>Power flows from the back foot, through the waist, into the pushing hand</li>
+        <li>Keep the back straight and the head lifted</li>
+      </ul>
+      <div class="tip">Tip: Practice this move slowly in a line across the room &mdash; left side, right side, alternating. It builds excellent leg strength and coordination.</div>
+    `
+  },
+  // Breathing & Meditation
+  {
+    id: 'belly-breathing', category: 'breathing', icon: '&#128168;', tag: 'breathing', tagLabel: 'Breathing',
+    title: 'Abdominal Breathing',
+    desc: 'The fundamental breathing method used in all Tai Chi practice.',
+    duration: '7 min practice',
+    body: `
+      <h3>Natural vs. Reverse Breathing</h3>
+      <p>Tai Chi uses abdominal (diaphragmatic) breathing. As a beginner, start with natural abdominal breathing before learning reverse breathing.</p>
+      <h3>Natural Abdominal Breathing</h3>
+      <ol>
+        <li>Sit or stand comfortably with one hand on your chest, one on your belly</li>
+        <li><strong>Inhale through the nose:</strong> Let your belly expand outward. Your chest should barely move.</li>
+        <li><strong>Exhale through the nose:</strong> Let your belly gently draw inward.</li>
+        <li>Breathe slowly &mdash; aim for 4 seconds in, 4 seconds out</li>
+        <li>Practice for 3&ndash;5 minutes daily</li>
+      </ol>
+      <h3>Progressing</h3>
+      <ul>
+        <li>Gradually extend to 6 seconds in, 6 seconds out</li>
+        <li>Eventually work toward 8-second breath cycles</li>
+        <li>Keep the breath silent and smooth &mdash; no gasping</li>
+      </ul>
+      <div class="tip">Tip: Place a book on your belly while lying down. If the book rises on inhale and falls on exhale, you're doing it right.</div>
+    `
+  },
+  {
+    id: 'standing-meditation', category: 'breathing', icon: '&#129496;', tag: 'breathing', tagLabel: 'Breathing',
+    title: 'Standing Meditation (Zhan Zhuang)',
+    desc: 'Build internal strength and calm by holding a simple posture.',
+    duration: '10 min practice',
+    body: `
+      <div class="stance-visual">&#129496;</div>
+      <h3>What is Zhan Zhuang?</h3>
+      <p>"Standing like a tree" is one of the most powerful practices in Chinese internal arts. You hold a simple posture while cultivating deep relaxation and awareness.</p>
+      <h3>Embrace the Tree Posture</h3>
+      <ol>
+        <li>Stand in Wuji with knees slightly bent</li>
+        <li>Raise both arms to chest height as if hugging a large tree</li>
+        <li>Palms face your chest, fingers spread gently, elbows lower than wrists</li>
+        <li>Relax your shoulders down &mdash; check every 30 seconds</li>
+        <li>Breathe naturally into your belly</li>
+        <li>Hold for 2 minutes, building to 5, then 10 minutes over weeks</li>
+      </ol>
+      <h3>What to Expect</h3>
+      <ul>
+        <li><strong>Minutes 1&ndash;2:</strong> Shoulders may feel tense. Keep releasing them.</li>
+        <li><strong>Minutes 3&ndash;5:</strong> Legs may shake. This is normal and strengthening.</li>
+        <li><strong>Minutes 5+:</strong> A sense of warmth or calm may arise.</li>
+      </ul>
+      <div class="tip">Tip: When your mind wanders, gently bring attention back to the feeling of your feet on the ground. That's the whole practice.</div>
+    `
+  },
+  {
+    id: 'walking-meditation', category: 'breathing', icon: '&#128694;', tag: 'breathing', tagLabel: 'Breathing',
+    title: 'Tai Chi Walking',
+    desc: 'Transform simple walking into a meditative, rooted practice.',
+    duration: '8 min practice',
+    body: `
+      <h3>Mindful Stepping</h3>
+      <p>Tai Chi walking strips movement to its essence: shifting weight and placing one foot after the other with total awareness.</p>
+      <h3>How to Practice</h3>
+      <ol>
+        <li>Begin in Wuji. Shift all weight to your right foot.</li>
+        <li>Slowly lift your left foot and step forward, placing the heel down first.</li>
+        <li>Gradually roll the foot down from heel to toe as you shift weight forward.</li>
+        <li>When fully on the left foot, slowly lift the right and repeat.</li>
+        <li>Walk in a straight line, very slowly &mdash; one step every 3&ndash;5 seconds.</li>
+        <li>Keep hands at your sides or folded gently at your belly.</li>
+      </ol>
+      <h3>Points of Attention</h3>
+      <ul>
+        <li>Never let your weight "fall" onto the front foot &mdash; place it deliberately</li>
+        <li>Keep the same height throughout &mdash; don't bob up and down</li>
+        <li>Synchronize your breath: inhale as you lift, exhale as you place</li>
+      </ul>
+      <div class="tip">Tip: Try 10 steps forward, turn around, 10 steps back. This is a complete meditation session.</div>
+    `
+  },
+  {
+    id: 'cooldown', category: 'breathing', icon: '&#9968;', tag: 'philosophy', tagLabel: 'Wellness',
+    title: 'Cool Down &amp; Self-Massage',
+    desc: 'Gentle closing exercises to finish your practice and circulate energy.',
+    duration: '6 min practice',
+    body: `
+      <h3>Why Cool Down?</h3>
+      <p>After Tai Chi practice, a brief cool-down helps distribute energy throughout the body and brings you gently back to your day.</p>
+      <h3>Closing Routine</h3>
+      <ol>
+        <li><strong>Arm swings:</strong> Let arms swing loosely side to side, turning your waist. 1 minute.</li>
+        <li><strong>Shoulder rolls:</strong> Roll shoulders forward 5 times, backward 5 times.</li>
+        <li><strong>Face massage:</strong> Rub palms together until warm. Gently press warm palms over your closed eyes for 10 seconds. Then lightly massage your face, temples, and ears.</li>
+        <li><strong>Kidney rub:</strong> Place palms on your lower back (kidney area). Rub up and down vigorously for 30 seconds to build warmth.</li>
+        <li><strong>Knee circles:</strong> Feet together, hands on knees. Circle knees gently 10 times each direction.</li>
+        <li><strong>Final Wuji:</strong> Return to standing posture. Take 5 deep breaths. Smile gently.</li>
+      </ol>
+      <div class="tip">Tip: The self-massage tradition (Dao Yin) is thousands of years old. Even 2 minutes of it after practice makes a noticeable difference in how you feel.</div>
+    `
+  }
+];
+
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('taiChiState') || 'null') || {
+  completed: [],
+  minutesPracticed: 0,
+  sessions: 0,
+  streak: 0,
+  lastPracticeDate: null
+};
+
+function saveState() {
+  localStorage.setItem('taiChiState', JSON.stringify(state));
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastPracticeDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastPracticeDate === yesterday) {
+    state.streak++;
+  } else if (state.lastPracticeDate !== today) {
+    state.streak = 1;
+  }
+  state.lastPracticeDate = today;
+  saveState();
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  const labels = { home: 'Learn', practice: 'Practice', progress: 'Progress', lesson: null };
+  document.querySelectorAll('.nav-links button').forEach(b => {
+    if (b.textContent === labels[name]) b.classList.add('active');
+  });
+  if (name === 'progress') renderProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== RENDER LESSON CARDS =====
+function renderCards() {
+  const groups = { foundation: 'foundationCards', movement: 'movementCards', breathing: 'breathingCards' };
+  Object.values(groups).forEach(id => document.getElementById(id).innerHTML = '');
+
+  lessons.forEach(lesson => {
+    const card = document.createElement('div');
+    card.className = 'card' + (state.completed.includes(lesson.id) ? ' completed' : '');
+    card.innerHTML = `
+      <div class="check-done">&#10003;</div>
+      <div class="icon">${lesson.icon}</div>
+      <span class="tag tag-${lesson.tag}">${lesson.tagLabel}</span>
+      <h3>${lesson.title}</h3>
+      <p>${lesson.desc}</p>
+      <div class="duration">${lesson.duration}</div>
+    `;
+    card.onclick = () => openLesson(lesson);
+    document.getElementById(groups[lesson.category]).appendChild(card);
+  });
+
+  const done = state.completed.length;
+  const total = lessons.length;
+  document.getElementById('progressText').textContent = `${done} / ${total} lessons`;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('streakCount').textContent = state.streak;
+}
+
+function openLesson(lesson) {
+  const isDone = state.completed.includes(lesson.id);
+  document.getElementById('lessonContent').innerHTML = `
+    <span class="tag tag-${lesson.tag}" style="margin-bottom:12px;">${lesson.tagLabel}</span>
+    <h1 style="margin-top:8px;">${lesson.title}</h1>
+    <div class="duration" style="margin-bottom:24px;">${lesson.duration}</div>
+    <div class="lesson-body">${lesson.body}</div>
+    <button class="complete-btn ${isDone ? 'done' : ''}" onclick="completeLesson('${lesson.id}')" ${isDone ? 'disabled' : ''}>
+      ${isDone ? '&#10003; Completed' : '&#10003; Mark as Complete'}
+    </button>
+  `;
+  showPage('lesson');
+}
+
+function completeLesson(id) {
+  if (!state.completed.includes(id)) {
+    state.completed.push(id);
+    updateStreak();
+    saveState();
+    renderCards();
+    // Re-open to refresh button state
+    const lesson = lessons.find(l => l.id === id);
+    if (lesson) openLesson(lesson);
+  }
+}
+
+// ===== TIMER =====
+let timerSeconds = 300;
+let timerInterval = null;
+let timerRunning = false;
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+}
+
+function setTimer(minutes) {
+  if (timerRunning) toggleTimer();
+  timerSeconds = minutes * 60;
+  updateTimerDisplay();
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timerToggle');
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    btn.textContent = 'Resume';
+  } else {
+    timerRunning = true;
+    btn.textContent = 'Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Start';
+        state.sessions++;
+        state.minutesPracticed += Math.round((timerSeconds || 300) / 60) || 5;
+        updateStreak();
+        saveState();
+        alert('Practice session complete! Great work.');
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+  }
+  timerSeconds = 300;
+  updateTimerDisplay();
+  document.getElementById('timerToggle').textContent = 'Start';
+}
+
+// ===== BREATHING GUIDE =====
+let breathingActive = false;
+let breathingInterval = null;
+
+function toggleBreathing() {
+  const btn = document.getElementById('breathToggle');
+  const circle = document.getElementById('breathCircle');
+  if (breathingActive) {
+    breathingActive = false;
+    clearInterval(breathingInterval);
+    circle.className = 'breath-circle';
+    circle.textContent = 'Breathe';
+    btn.textContent = 'Start Breathing';
+  } else {
+    breathingActive = true;
+    btn.textContent = 'Stop';
+    let inhaling = true;
+    function cycle() {
+      if (inhaling) {
+        circle.className = 'breath-circle inhale';
+        circle.textContent = 'Inhale';
+      } else {
+        circle.className = 'breath-circle exhale';
+        circle.textContent = 'Exhale';
+      }
+      inhaling = !inhaling;
+    }
+    cycle();
+    breathingInterval = setInterval(cycle, 4000);
+  }
+}
+
+// ===== PROGRESS PAGE =====
+function renderProgress() {
+  document.getElementById('statLessons').textContent = state.completed.length;
+  document.getElementById('statMinutes').textContent = state.minutesPracticed;
+  document.getElementById('statStreak').textContent = state.streak;
+  document.getElementById('statSessions').textContent = state.sessions;
+
+  const list = document.getElementById('completedList');
+  if (state.completed.length === 0) {
+    list.innerHTML = '<p>No lessons completed yet. Start learning!</p>';
+  } else {
+    list.innerHTML = state.completed.map(id => {
+      const l = lessons.find(x => x.id === id);
+      return l ? `<div style="padding:8px 0;border-bottom:1px solid rgba(110,231,160,0.06);">&#10003; ${l.title}</div>` : '';
+    }).join('');
+  }
+}
+
+function resetProgress() {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    state = { completed: [], minutesPracticed: 0, sessions: 0, streak: 0, lastPracticeDate: null };
+    saveState();
+    renderCards();
+    renderProgress();
+  }
+}
+
+// ===== INIT =====
+renderCards();
+updateTimerDisplay();
+</script>
+
+</body>
+</html>
