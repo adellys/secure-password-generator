@@ -1,0 +1,15 @@
+{
+  "name": "secure-password-generator",
+  "version": "1.0.0",
+  "description": "A secure password generator with customizable options",
+  "main": "src/generator.js",
+  "bin": {
+    "passgen": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node test/generator.test.js"
+  },
+  "keywords": ["password", "generator", "security"],
+  "license": "MIT"
+}
